@@ -22,8 +22,8 @@
 
 @(require (only-in scribble/racket make-element-id-transformer))
 @(define-syntax CLASS
-  (make-element-id-transformer
-   (lambda _ #'(tt "class"))))
+   (make-element-id-transformer
+     (lambda _ #'(tt "class"))))
 
 @(define-syntax (Defmodule stx)
    (if local
@@ -199,7 +199,7 @@ such as to mean a bijection of a set onto the same set.
  If there is no danger of confusion,
  @nb{a representing} object can be written or talked about
  as though it were the object it represents
- @nb{but this} is avoided in this document.
+ but this is avoided in this document.
  However, no formal distinction will be made between
  exact integer numbers of Racket
  and the abstract integer numbers they represent.}
@@ -750,6 +750,9 @@ Also:
 
 @defproc[#:kind "predicate" (P? (x any/c)) boolean?]
 
+@(define pname-comment
+   @(black (list "Also affects " @nbr[b]" because "@nbr[(eq? a b)]" → "@nbr[#t]".")))
+
 @deftogether[(@defproc[(P-name (p P?)) any/c]
                @defproc[(P-set-name! (p P?) (name (not/c #f))) void?]
                @defproc[(P-remove-name! (p P?)) void?])]{
@@ -760,8 +763,7 @@ Also:
  (define a (P '(1 2 3)))
  (define b (P '(1 2 3)))
  (P-name b)
- (code:line (P-set-name! a 'a-name) (code:comment #,(black
-      (list "Also affects " @nbr[b]" because "@nbr[(eq? a b)]" → "@nbr[#t]"."))))
+ (code:line (P-set-name! a 'a-name) (code:comment #,pname-comment))
  (P-name b)
  (eq? a b)
  (P-remove-name! b)
@@ -1147,6 +1149,13 @@ has as many odd elements as even ones.
 
 Notice that @example[(P '(99))] and @example[(C-normalize '(99))]
 
+@defproc[(P-fixed-point? (p P?) (k N?)) boolean?]{
+ Same as @nbr[(= (p k) k)].
+ The @nber["R" "restriction"] implies that
+ every P has an infinite number of fixed points
+ including every @nbsl["N"]{natural number} equal to or greater than the
+ @nber["R" "restriction"].}
+
 @defproc[(P-non-fixed-points (p P?)) (listof N?)]{
  Returns a sorted list of all @nbsl["N"]{natural numbers}
  that are not a fixed point of @nbr[p].
@@ -1167,12 +1176,21 @@ Examples:
      (equal? nfps (sort (map p nfps) <))
      (equal? nfps (P-non-fixed-points (P-inverse p)))))]
 
-@defproc[(P-fixed-point? (p P?) (k N?)) boolean?]{
- Same as @nbr[(= (p k) k)].
- The @nber["R" "restriction"] implies that
- every P has an infinite number of fixed points
- including every @nbsl["N"]{natural number} equal to or greater than the
- @nber["R" "restriction"].}
+@defproc[(P-fixed-points (p P?) (m (or/c #t #f N?) #t))
+         (or/c (listof N?) (list/c (listof N?) (list/c '>= N?)))]{
+ If @nbr[m] satisfies contract @nbr[N?], a sorted list of all fixed points of @nbr[p]
+ less than @nbr[m] is returned.@(lb)
+ Let @tt{r} be the restriction of @nbr[p].@(lb)
+ If @nbr[m] is @nbr[#f], a sorted list of all fixed points of @nbr[p]
+ less than restriction @tt{r} is returned.@(lb)
+ If @nbr[m] is @nbr[#t], @nbr[((n ...) (>= r))] is returned,
+ where @nbr[(n ...)] is a sorted list of all fixed points less than @tt{r}.}
+
+@Interaction[
+ (define p (P '(1 3 5)))
+ (P-fixed-points p 9)
+ (P-fixed-points p #f)
+ (P-fixed-points p #t)]
 
 @defproc[(P-degree (p P?)) N?]{
  Returns the number of non-fixed points of @nbr[p].}

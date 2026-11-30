@@ -6,14 +6,39 @@
 ;===================================================================================================
 
 (require "H.rkt" "C.rkt" "N.rkt")
-(provide P-identity P? P-period P-order P-expt P-inverse P-even? P->C P<? P-sort P P-degree)
-(provide P-clear-hashes P-hashes-count P-equal? P-identity? P-restriction P-non-fixed-points)
-(provide P-fixed-point? P->H H->P P-commute? P-name P-set-name! P-remove-name! P-print-by-name)
+(provide
+  H->P
+  P
+  P->C
+  P->H
+  P-clear-hashes
+  P-commute?
+  P-degree
+  P-equal?
+  P-even?
+  P-expt
+  P-fixed-point?
+  P-fixed-points
+  P-hashes-count
+  P-identity
+  P-identity?
+  P-inverse
+  P-name
+  P-non-fixed-points
+  P-order
+  P-period
+  P-print-by-name
+  P-remove-name!
+  P-restriction
+  P-set-name!
+  P-sort
+  P<?
+  P?)
 
-(define (P->C p)                  ; This definition comes before that of P-write because
-  (or (P-C-field p)                ; the debugger can be caught in an infinite sequence of
+(define (P->C p)                    ; This definition must come before that of P-write because
+  (or (P-C-field p)                 ; the debugger can be caught in an infinite sequence of
     (let ((c (H->C (P-H-field p)))) ; exceptions being raised when trying to print a P:
-      (set-P-C-field! p c)           ; (P->C: undefined; cannot reference before def ...)
+      (set-P-C-field! p c)          ; (P->C: undefined; cannot reference before def ...)
       c)))
 
 (define (P-apply p k)
@@ -204,11 +229,13 @@
 (define (P-fixed-points p (m #t))
   (define r (P-restriction p))
   (define nfp (filter (λ (k) (= (p k) k)) (range r)))
-  (case m
-    ((#f) nfp)
-    ((#t) (list nfp (list '>= r)))
-    (else (append (filter (λ (k) (< k m)) nfp) (build-list (max 0 (- m r)) (λ (k) (+ k r)) )))))
-
+  (cond
+    ((N? m) (append (filter (λ (k) (< k m)) nfp) (build-list (max 0 (- m r)) (λ (k) (+ k r)))))
+    (else
+      (case m
+        ((#f) nfp)
+        ((#t) (list nfp (list '>= r)))
+        (else (raise-argument-error 'P-fixed-points "(or(c #f #t N?" m))))))
 
 (define  (single-C<? c0 c1)
   (let ((a (length c0)) (b (length c1)))
