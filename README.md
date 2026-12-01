@@ -1,7 +1,8 @@
 Restricted permutations
 
 How to install?\
-The scribble documentation uses format/fmt. Therefore install format before installing restricted-permutations.
+The scribble documentation (R.scrbl) and the test modulke (test.rkt) use module format/fmt.\
+Therefore install format before installing restricted-permutations.
 
 Go to file/package manager.\
 Choose Do what I mean,\
