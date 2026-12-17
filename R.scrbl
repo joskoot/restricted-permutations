@@ -1,4 +1,8 @@
 #lang scribble/manual
+
+@; Install https://github.com/joskoot/format before installing
+@; https://github.com/joskoot/restricted-permutations.
+@; Module format is needed in the present module and in module test.rkt.
 @;----------------------------------------------------------------------------------------------------
 @(require
    scribble/core
@@ -11,7 +15,7 @@
      (only-in typed/racket Setof Natural Sequenceof Index))
    (for-syntax racket))
 
-@(define-for-syntax local #f)
+@(define-for-syntax local #t)
 
 @(define-syntax (nbhll stx)
    (syntax-case stx ()
@@ -232,6 +236,12 @@ For every finite group there is an isomorphic subgroup of @bold{R}.
 
 @note{In this document @bold{R} is the group of @nber["R"]{restricted permutations}@(lb)
  and has nothing to do with the set of real numbers.}
+
+@note{In an abstract group the elements are not required to be functions.
+ They can be arbitrary objects.
+ The composition of two elements p and q of an abstract group is written as pq.
+ For two Rs p and q we could write p@smaller{○}q but we write pq
+ according to the convention in group theory.}
 
 @elemtag["group"]
 @note{The present document is not an introduction to group theory.
@@ -1230,9 +1240,26 @@ representing the elements of the G (ignoring parameter @nbr[P-print-by-name]).
  If no argument is given, the @nbr[G-identity] is returned.}
 
 @note{By definition a group, say @bold{X}, recursively includes
- the composition of every pair of its elements,@(lb)
+ the composition of every pair of its elements,
  the composition of every element with itself included, id est,
- @nb{∀x,y∈@bold{X}: xy∈@bold{X}}.}
+ @nb{∀x,y∈@bold{X}: xy∈@bold{X}}. Below a simple implementation of procedure @nbr[G].
+ In module @nbhll["G.rkt" "G.rkt"] faster, but more elaborated code is used.}
+
+@inset{
+ @racketblock0[
+ (define (G-simple . base)
+   (define (G-simple old)
+     (define new
+       (remove-duplicates
+         (for/list ((c (in-list (cartesian-product old old))))
+           (apply P c))
+         eq?))
+     (code:comment "Recur until no new Ps are found.")
+     (if (= (length new) (length old))
+       (list->G old)
+       (G-simple new)))
+   (code:comment " ")
+   (G-simple (remove-duplicates (cons P-identity (map P base)) eq?)))]}
 
 Examples:
 
