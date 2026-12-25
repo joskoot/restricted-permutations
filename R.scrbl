@@ -239,7 +239,7 @@ For every finite group there is an isomorphic subgroup of @bold{R}.
 
 @note{In an abstract group the elements are not required to be functions.
  They can be arbitrary objects.
- The composition of two elements p and q of an abstract group is written as pq.
+ The composition of two elements p and q of an abstract group is written as `pq'.
  For two Rs p and q we could write `p@smaller{○}q' but we write `pq'
  according to the convention in group theory.}
 
